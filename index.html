@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>מלכת הנתיבות</title>
+<meta name="claude:search" content="A Hebrew birthday game for Noy: a three-lane endless-runner style race to her party, timed to a birthday song. Players swipe between lanes, collect bites and letter balloons that spell mazal tov, dodge camels and diet signs, then blow out thirty-three candles on a cake. Bright cartoon wheat fields under a sky that goes from noon to stars, with photos and a score list at the end. Similar to Subway Surfers or Temple Run.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Rubik:wght@400..900&display=swap" rel="stylesheet">
+<style>
+/* One fixed party palette in both themes: noon turquoise, wheat gold, hot pink, plum ink. */
+:root{color-scheme:light;--sky:#18a8c8;--plum:#4a143c;--night:#220e46;--pink:#ff3f7f;--deep:#b80f50;--gold:#ffc62e;--cream:#fff4e2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--sky);color:var(--cream);font:400 17px/1.5 Rubik,Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:Karantina,Rubik,sans-serif;font-weight:700;line-height:1;margin:0;text-wrap:balance}
+[hidden]{display:none!important}
+canvas{display:block}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+button{font:700 18px Rubik,Arial,sans-serif;min-height:48px;padding:0 22px;border:0;border-radius:14px;background:var(--gold);color:var(--plum);cursor:pointer;box-shadow:0 4px 0 #c97f0b}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #c97f0b}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{background:var(--cream);box-shadow:none;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="נוי רצה בין שדות החיטה בדרך למסיבת יום ההולדת שלה"></canvas>
+
+<style>
+#title{position:fixed;inset:auto 0 0;background:var(--plum);padding:22px max(20px,calc(50vw - 260px)) 26px;text-align:center}
+#title h1{font-size:clamp(56px,20vw,96px);color:var(--cream)}
+#title p{margin:8px auto 18px;max-width:34ch}
+#title button{width:100%;font-size:22px;min-height:58px}
+claude-share{--claude-color:#fff4e2;--claude-background:transparent;--claude-height:36px;margin-top:10px}
+</style>
+<section id="title">
+  <h1>מלכת הנתיבות</h1>
+  <p>נוי בת 33 ורצה למסיבה שלה. מחליקים ימינה ושמאלה, אוספים ביסים ובלונים של מזל טוב, ומתחמקים מגמלים ומדיאטות.</p>
+  <button id="start" disabled>השיר נטען…</button>
+  <claude-share></claude-share>
+</section>
+
+<style>
+#hud{position:fixed;inset:0 0 auto;padding:10px max(12px,calc(50vw - 250px));display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;pointer-events:none}
+#face{width:62px;height:62px;border-radius:50%;background:var(--gold);border:3px solid #fff}
+#score{font:700 46px/1 Karantina,Rubik,sans-serif;color:#fff;-webkit-text-stroke:7px var(--plum);paint-order:stroke fill}
+#score small{font-size:26px}
+#tools{display:flex;gap:8px}
+#tools button{pointer-events:auto;width:46px;min-height:46px;padding:11px;background:var(--plum);box-shadow:none}
+#tools svg{display:block;width:24px;height:24px;fill:var(--cream)}
+#word{grid-column:1/-1;display:flex;justify-content:center;gap:5px;margin:0;padding:0;list-style:none}
+#word li{width:38px;height:42px;border-radius:50%;display:grid;place-items:center;font:900 23px/1 Rubik,sans-serif;color:rgba(255,255,255,.8);background:rgba(74,20,60,.42);transition:transform .25s}
+#word li:nth-child(3){margin-inline-end:12px}
+#word li.on{color:#fff;background:var(--b);transform:scale(1.12)}
+#power{grid-column:1/-1;justify-self:center;font-weight:700;font-size:15px;padding:3px 14px;border-radius:12px;color:var(--plum);background:linear-gradient(var(--gold),var(--gold)) right/calc(var(--p,1)*100%) 100% no-repeat var(--cream)}
+#banner{position:fixed;inset:27% 0 auto;margin:0;text-align:center;font:700 clamp(52px,16vw,110px)/1 Karantina,Rubik,sans-serif;color:var(--gold);-webkit-text-stroke:12px var(--plum);paint-order:stroke fill;pointer-events:none;opacity:0}
+[data-phase=cake] #banner{top:5%}
+#banner.go{animation:pop 1.7s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.3) rotate(-6deg)}18%{opacity:1;transform:scale(1.12) rotate(2deg)}30%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+#lyric{position:fixed;inset:auto 0 0;margin:0;min-height:58px;padding:10px 16px 12px;display:grid;place-items:center;text-align:center;font-weight:700;font-size:clamp(17px,4.7vw,22px);line-height:1.25;background:var(--plum);color:var(--cream);pointer-events:none}
+</style>
+<section id="hud" hidden>
+  <canvas id="face" width="186" height="186" aria-hidden="true"></canvas>
+  <div id="score"><span id="points">0</span> <small>נקודות</small></div>
+  <div id="tools">
+    <button id="mute" aria-label="השתקה" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path id="waves" d="M15.5 8.2a5 5 0 0 1 0 7.6l1.4 1.5a7 7 0 0 0 0-10.6z"/></svg></button>
+    <button id="pause" aria-label="הפסקה"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+  </div>
+  <ul id="word" aria-label="האותיות של מזל טוב"></ul>
+  <div id="power" hidden></div>
+</section>
+<p id="banner" aria-live="polite"></p>
+<p id="lyric" hidden></p>
+
+<style>
+#blow{position:fixed;inset:14px 0 auto;text-align:center;padding:0 16px;pointer-events:none}
+#blow h2{font-size:clamp(52px,16vw,84px);color:#fff}
+#blow p{margin:4px 0 0}
+#puff{position:fixed;inset:auto 0 76px;margin:auto;width:min(300px,calc(100% - 40px))}
+#paused{position:fixed;inset:0;display:grid;place-content:center;gap:18px;text-align:center;background:rgba(34,14,70,.82)}
+#paused h2{font-size:64px}
+</style>
+<section id="blow" hidden><h2>תביעי משאלה!</h2><p>מעבירים אצבע על הנרות כדי לכבות. נשארו <b id="left">33</b></p></section>
+<button id="puff" hidden>לנשוף חזק</button>
+<section id="paused" hidden><h2 id="why">הפסקה</h2><button id="resume">ממשיכים</button></section>
+
+<style>
+#end{position:fixed;inset:0;overflow-y:auto;padding:26px max(18px,calc(50vw - 300px)) 48px;text-align:center}
+#end h1{font-size:clamp(72px,27vw,150px);color:var(--gold);white-space:nowrap}
+#end h2{font-size:36px;margin:36px 0 10px}
+#pics{display:flex;justify-content:center;margin:18px 0 24px}
+#pics img{width:39%;max-width:220px;aspect-ratio:1;object-fit:cover;border:7px solid #fff;border-bottom-width:26px;box-shadow:0 8px 0 rgba(0,0,0,.22);transform:rotate(var(--r));margin:0 -3%}
+#pics img:nth-child(2){z-index:1;transform:translateY(-8px) scale(1.12) rotate(var(--r))}
+#wish{font-size:19px;font-weight:700;line-height:1.55;max-width:30ch;margin:0 auto;text-wrap:balance}
+#result{display:grid;gap:2px;background:var(--pink);background:var(--deep);border-radius:22px;padding:18px;margin-top:28px}
+#result b{font:700 84px/1 Karantina,Rubik,sans-serif}
+#result strong{font-size:21px}
+form{display:flex;gap:10px;margin-top:14px}
+input{flex:1;font:400 17px Rubik,Arial,sans-serif;min-height:48px;padding:0 14px;border:0;border-radius:14px;background:#fff;color:var(--plum)}
+label{display:block;margin-top:22px;text-align:start;font-weight:700}
+ol{list-style:none;margin:16px 0 0;padding:0}
+ol li{display:flex;justify-content:space-between;gap:14px;padding:10px 4px;border-bottom:1px solid rgba(255,244,226,.28);font-size:18px;text-align:start}
+ol li.me{color:var(--gold);font-weight:700}
+ol span{overflow-wrap:anywhere}
+#again{width:100%;margin-top:28px;font-size:20px;min-height:56px}
+</style>
+<section id="end" hidden>
+  <h1>מזל טוב נוי!</h1>
+  <div id="pics"><img src="img/kiss.jpg" alt="נוי שולחת נשיקה" style="--r:-7deg"><img src="img/sea.jpg" alt="נוי מול הים" style="--r:2deg"><img src="img/look.jpg" alt="נוי מקרוב" style="--r:7deg"></div>
+  <p id="wish">שתהיי מאושרת, בריאה ואהובה, שתישארי מצחיקולה ושובבה. וגם אם עברת לסוף המדינה, אוהבות אותך, יא פריפריאלית קטנה!</p>
+  <div id="result"><b id="total">0</b><strong id="rank"></strong><span id="detail"></span></div>
+  <label for="who" id="who-label">מי שיחקה?</label>
+  <form id="save"><input id="who" maxlength="18" autocomplete="off" placeholder="השם שלך"><button>שמירה</button></form>
+  <ol id="top" aria-label="טבלת השיאים בטלפון הזה"></ol>
+  <button id="again">עוד סיבוב</button>
+</section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

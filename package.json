@@ -1,0 +1,13 @@
+{
+  "name": "malkat-hanetivot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p .",
+    "dev": "tsc -p . --watch",
+    "start": "npx http-server . -c-1 -p 8080"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}
